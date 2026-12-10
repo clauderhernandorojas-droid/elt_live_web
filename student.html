@@ -12391,20 +12391,8 @@
 
           watchdogTimer = startSilentDefaultMicWatchdog(rawTrack, computeRms);
 
-          // Regla estricta anti-doble-filtrado: desactivar noiseSuppression nativo mientras DF3 esté saludable
-          if (typeof rawTrack.applyConstraints === 'function') {
-            try {
-              await rawTrack.applyConstraints({
-                echoCancellation: true,
-                noiseSuppression: false,
-                autoGainControl: false,
-                channelCount: 1,
-                sampleRate: { ideal: 48000 }
-              });
-            } catch (cErr) {
-              try { await rawTrack.applyConstraints({ noiseSuppression: false }); } catch (cErr2) {}
-            }
-          }
+          // Las constraints de micrófono (noiseSuppression: false, channelCount: 1, sampleRate: 48000) ya se aplicaron en getUserMedia vía getEltMicAudioConstraints;
+          // evitar rawTrack.applyConstraints() en caliente tras conectar MediaStreamAudioSourceNode para no silenciar drivers de Windows.
 
           // Protección 3: Watchdog en tiempo real desde el AudioWorklet -> bypass transparente sin cortar llamada
           workletNode.port.onmessage = (evt) => {
